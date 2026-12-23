@@ -1,6 +1,44 @@
 # CokacRemote Viewer
 
-A macOS app for connecting to a computer that runs a **CokacRemote** or **TailRemote** host.
+An app for **Windows** and **macOS** for connecting to a computer that runs a **CokacRemote** or **TailRemote** host.
+
+This repository is a modified version of [kstost/cokactail-viewer](https://github.com/kstost/cokactail-viewer) 1.0.10, changed on 23 December 2026: it adds a Windows app in [`windows/`](windows). The macOS app is unchanged; its signed builds are in that repository. Apart from the next section, this document describes the macOS app.
+
+## Windows
+
+원격 PC의 화면을 별도 창에 띄우고, **Alt+Tab, Win, Alt+F4, Ctrl+W 같은 시스템 단축키까지 모두 원격 PC로 보내는** 앱입니다. 접속**하는** 쪽 PC에 설치합니다. 접속당하는 PC에는 [CokacRemote 호스트](https://github.com/yw-autobot/cokactail)를 설치합니다.
+
+### 설치
+
+Windows 10(1903 이상) 또는 11, 64비트가 필요합니다.
+
+1. [Tailscale](https://tailscale.com/download)을 설치하고 호스트와 **같은 계정**으로 로그인합니다.
+2. [Releases](https://github.com/yw-autobot/cokactail-viewer/releases/latest)에서 `CokacRemoteViewer-<버전>-windows-x64-setup.exe`를 받아 실행합니다. 관리자 권한은 필요 없습니다. 코드 서명이 없어 "Windows의 PC 보호" 화면이 나오면 **추가 정보 → 실행**을 누릅니다. 받은 파일이 맞는지는 `Get-FileHash <파일>`의 결과를 릴리스의 `SHA256SUMS.txt`와 비교해 확인합니다.
+3. 호스트 주소(예: `my-pc.your-tailnet.ts.net`, `https://`와 `:7443`은 생략 가능)를 입력하고, 호스트에서 정한 원격 접속 비밀번호를 입력합니다. 다음부터는 마지막 호스트에 자동으로 연결합니다.
+
+화면은 Windows에 들어 있는 Microsoft Edge WebView2로 표시합니다. 없으면 앱이 다운로드 페이지를 안내합니다.
+
+### 키보드
+
+- 원격 화면이 보이고 이 앱이 맨 앞에 있으면 모든 키가 원격 PC로 갑니다. 창 제목에 `키보드 전송 중`이라고 표시됩니다.
+- **`Ctrl+Alt+Shift+Esc`** 를 누르면 키보드가 이 PC로 돌아오고 창이 최소화됩니다. 창을 다시 열면 전송을 재개합니다. 창 버튼과 메뉴는 언제나 마우스로 쓸 수 있습니다.
+- 로그인 화면, 앱의 대화 상자, 다른 앱이 앞에 있을 때는 키를 가로채지 않습니다.
+- `Ctrl+V`는 이 PC의 클립보드를 원격에 붙여넣습니다.
+
+**알려진 한계**
+
+- `Ctrl+Alt+Del`은 Windows가 직접 처리하므로 보낼 수 없습니다. Windows 호스트에는 `Ctrl+Alt+End`를 누르면 `Ctrl+Alt+Del`이 전달됩니다(호스트에서 **원격 잠금 해제**가 켜져 있어야 합니다).
+- `Win+L`은 이 PC를 잠글 수 있습니다.
+- 최근 호스트 주소와 브라우저 데이터는 `%LOCALAPPDATA%\CokacRemoteViewer`에 저장되며, 비밀번호는 저장하지 않습니다. 앱을 제거해도 이 폴더는 남습니다.
+
+### 직접 빌드
+
+.NET SDK가 필요합니다(10에서 확인). 설치 파일이 `windows\dist`에 만들어집니다.
+
+```powershell
+dotnet run --project windows\Tests\Tests.csproj
+dotnet build windows\CokacRemoteViewer.csproj -c Release -t:Installer
+```
 
 ## Why it exists
 
@@ -12,7 +50,7 @@ Everything else is the host's web viewer as you know it from the browser: the sa
 
 ## Install
 
-A signed and notarized build is on the [Releases](https://github.com/kstost/cokactail-viewer/releases) page. Open the DMG and drag CokacRemote Viewer to Applications. It needs macOS 13 or later.
+A signed and notarized macOS build is on the [Releases](https://github.com/kstost/cokactail-viewer/releases) page. Open the DMG and drag CokacRemote Viewer to Applications. It needs macOS 13 or later.
 
 ## Use
 
@@ -145,4 +183,4 @@ Users are responsible for maintaining appropriate backups, implementing adequate
 
 ## License
 
-CokacRemote Viewer is released under the [GNU Affero General Public License v3.0](LICENSE). The source code is at <https://github.com/kstost/cokactail-viewer>.
+CokacRemote Viewer is released under the [GNU Affero General Public License v3.0](LICENSE). The source code of this version is at <https://github.com/yw-autobot/cokactail-viewer>; the original is at <https://github.com/kstost/cokactail-viewer>. The Windows setup file also contains Microsoft WebView2 SDK libraries under their [own license](windows/WebView2-LICENSE.txt).

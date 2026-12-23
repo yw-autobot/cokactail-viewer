@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET Framework 4.8 is part of Windows 10 (1903+) and 11: nothing else to install. -->
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>CokacRemoteViewer</AssemblyName>
+    <RootNamespace>CokacRemoteViewer</RootNamespace>
+    <Product>CokacRemote Viewer</Product>
+    <AssemblyTitle>CokacRemote Viewer</AssemblyTitle>
+    <Version>1.0.10</Version>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DebugType>none</DebugType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Reference Include="System.Web.Extensions" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <!-- Only its compiler is used, by the Installer target. -->
+    <PackageReference Include="Tools.InnoSetup" Version="7.1.1" PrivateAssets="all" ExcludeAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+  <!-- dotnet build -c Release -t:Installer  ->  dist\CokacRemoteViewer-<version>-windows-x64-setup.exe -->
+  <Target Name="Installer" DependsOnTargets="Build">
+    <Exec Command="&quot;$(PkgTools_InnoSetup)\tools\ISCC.exe&quot; /Qp &quot;/DVersion=$(Version)&quot; &quot;/DBuild=$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\$(OutDir)').TrimEnd('\'))&quot; installer.iss" WorkingDirectory="$(MSBuildProjectDirectory)" StandardOutputImportance="high" />
+  </Target>
+</Project>
